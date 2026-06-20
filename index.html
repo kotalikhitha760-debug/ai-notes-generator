@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Notes Generator</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+
+background:linear-gradient(
+to right,
+#2b6eff,
+#4b3cff
+);
+}
+
+.container{
+width:600px;
+padding:30px;
+
+background:rgba(255,255,255,.15);
+
+border-radius:20px;
+
+backdrop-filter:blur(10px);
+
+color:white;
+}
+
+h1{
+text-align:center;
+margin-bottom:25px;
+}
+
+.input-box{
+display:flex;
+gap:10px;
+}
+
+input{
+flex:1;
+padding:15px;
+
+border:none;
+
+border-radius:10px;
+
+font-size:16px;
+}
+
+button{
+
+padding:15px;
+
+background:#00c3ff;
+
+color:white;
+
+border:none;
+
+border-radius:10px;
+
+cursor:pointer;
+
+}
+
+.notes{
+
+margin-top:25px;
+
+background:rgba(255,255,255,.2);
+
+padding:20px;
+
+border-radius:10px;
+
+min-height:180px;
+
+line-height:1.8;
+
+}
+
+.loading{
+text-align:center;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📚 AI Notes Generator</h1>
+
+<div class="input-box">
+
+<input
+id="subject"
+placeholder="Enter subject (Example: DBMS)"
+>
+
+<button onclick="generateNotes()">
+Generate
+</button>
+
+</div>
+
+<div id="notes" class="notes">
+
+Your notes will appear here...
+
+</div>
+
+</div>
+
+<script>
+
+async function generateNotes(){
+
+const topic =
+document
+.getElementById("subject")
+.value
+.trim();
+
+const output =
+document
+.getElementById("notes");
+
+if(!topic){
+
+output.innerHTML=
+"Enter a topic";
+
+return;
+
+}
+
+output.innerHTML=
+"Generating notes...";
+
+try{
+
+const url=
+`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topic)}`;
+
+const response =
+await fetch(url);
+
+const data =
+await response.json();
+
+if(data.extract){
+
+output.innerHTML=`
+
+<h2>${data.title}</h2>
+
+<p>
+<strong>Definition:</strong><br><br>
+
+${data.extract}
+
+</p>
+
+<hr>
+
+<h3>Key Points</h3>
+
+<ul>
+
+<li>Understand the basic concept</li>
+
+<li>Learn important terms</li>
+
+<li>Study real-world applications</li>
+
+<li>Revise examples</li>
+
+</ul>
+
+<h3>Summary</h3>
+
+<p>
+
+${data.extract.substring(0,300)}...
+
+</p>
+
+`;
+
+}
+
+else{
+
+output.innerHTML=
+"Topic not found";
+
+}
+
+}
+
+catch{
+
+output.innerHTML=
+"Unable to generate notes";
+
+}
+
+}
+
+</script>
